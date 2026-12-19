@@ -211,6 +211,118 @@ class TestButtonGestures(unittest.TestCase):
         self.assertEqual(plus_count, 1)
 
 
+# Exact 339-byte binary HID Report Descriptor captured from real Jabra EVOLVE 20 MS (0b0e:0300, FW 4.3.1)
+REAL_JABRA_EVOLVE20_0300_HID_DESCRIPTOR = bytes.fromhex(
+    "0699ff0901a1010903859a150026ff007508953fb202010904859b15002501750195018106750195"
+    "0f8101c0050b0905a1018502050b1500250109200997750195028122092f09210924095075019504"
+    "810609070509750195018102050b0906a10219b029bb1500250b750495018100c075019505810105"
+    "081500250109170909091809200921750195059122050b15002501099e7501950191227501950a91"
+    "01c00600ff0905a10185040630ff1500250109200997750195028123092f092109240afdff095075"
+    "01950581070906a10219b029bb1500250c750495018100c07501950581010640ff15002501091709"
+    "090918092009217501950591220630ff15002501099e7501950191227501950a910185050600ff09"
+    "01150026ff00750895209202010901150026ff0075089520820201c0050c0901a1018501050c1500"
+    "250109ea09e97501950281027501950e8101c0"
+)
+
+
+class TestRealJabraEvolve20Ms0300Puck(unittest.TestCase):
+    """Tests against exact captured packets & descriptor of 4-button Jabra EVOLVE 20 MS (0b0e:0300)."""
+
+    def _make_ctrl(self, events: List[Tuple[int, str]], mode: str = "open") -> JabraPuckController:
+        dev = UsbHeadsetDevice(
+            usb_sys_path="/sim/0300",
+            usb_port="1-1.3",
+            vendor_id="0b0e",
+            product_id="0300",
+            product_name="Jabra EVOLVE 20 MS",
+            serial="A00469E238EA0A",
+            alsa_card_index=1,
+            alsa_id="MS",
+            hid_descriptor=REAL_JABRA_EVOLVE20_0300_HID_DESCRIPTOR,
+        )
+        ctrl = JabraPuckController(
+            slot=0,
+            device=dev,
+            on_button=lambda s, e: events.append((s, e)),
+            initial_mode=mode,
+        )
+        ctrl.DOUBLE_CLICK_SEC = 0.08
+        return ctrl
+
+    def test_4_button_puck_echo_suppression_mute_tap_double_hold_and_ptt(self) -> None:
+        events: List[Tuple[int, str]] = []
+        ctrl = self._make_ctrl(events, mode="open")
+        ctrl.OFF_HOOK_REARM_DELAY_SEC = 0.20
+        self.assertTrue(ctrl.report_map.uses_telephony_call_state)
+        self.assertIn("reject_call", ctrl.report_map.inputs)
+
+        # Match user's real headset NVRAM (`preferredSoftphone=0x06` -> GN_TELEPHONY Report 0x04)
+        ctrl.report_map.select_led_bank(use_gn_telephony=True)
+        self.assertEqual(ctrl.report_map.active_telephony_report_id, 0x04)
+
+        # 1. Startup `off_hook=True` handshake echoes (`04 01 00`, `02 02 00`, `04 03 00`) must NOT fire events!
+        ctrl.set_leds(off_hook=True, ring=False, mute=False, now=10.0)
+        ctrl.process_raw_hid_packet(bytes.fromhex("040100"), now=10.01)
+        ctrl.process_raw_hid_packet(bytes.fromhex("020200"), now=10.02)
+        ctrl.process_raw_hid_packet(bytes.fromhex("040300"), now=10.03)
+        self.assertTrue(ctrl._puck_actual_off_hook)
+        self.assertEqual(events, [])
+
+        # 2. Repeated presses on top Mute button ('🔇') send relative `phone_mute=1` (`04 07 00`) without `0` between!
+        ctrl.process_raw_hid_packet(bytes.fromhex("040700"), now=20.0)
+        ctrl.process_raw_hid_packet(bytes.fromhex("040700"), now=21.0)
+        ctrl.process_raw_hid_packet(bytes.fromhex("020700"), now=22.0)
+        self.assertEqual(events, [(0, "aux_press"), (0, "aux_press"), (0, "aux_press")])
+        self.assertFalse(ctrl._led_state["mute"])
+
+        # 3. Single short press on bottom Handset button ('📞'):
+        #    Puck drops `1 -> 0` (`04 02 00`, then `04 00 00` after 250ms), re-arms after cooldown, echoes `04 03 00`
+        events.clear()
+        ctrl.process_raw_hid_packet(bytes.fromhex("040200"), now=30.0)
+        ctrl.process_raw_hid_packet(bytes.fromhex("040000"), now=30.05)
+        time.sleep(0.12)
+        self.assertEqual(events, [(0, "center_short")])
+        # Watchdog re-arms after cooldown and absorbs `04 03 00` echo without extra tap!
+        ctrl._check_off_hook_watchdog(now=30.30)
+        ctrl.process_raw_hid_packet(bytes.fromhex("040300"), now=30.32)
+        self.assertTrue(ctrl._puck_actual_off_hook)
+        self.assertEqual(events, [(0, "center_short")])
+
+        # 4. Real hardware double-click on '📞':
+        #    1st tap drops `1 -> 0` (`04 02 00`), 2nd tap (while momentarily On-Hook!) rises `0 -> 1` (`04 01 00`)!
+        events.clear()
+        ctrl.process_raw_hid_packet(bytes.fromhex("040200"), now=40.0)
+        ctrl.process_raw_hid_packet(bytes.fromhex("040100"), now=40.05)
+        time.sleep(0.12)
+        self.assertEqual(events, [(0, "center_double")])
+        ctrl.process_raw_hid_packet(bytes.fromhex("040300"), now=40.40)
+
+        # 5. Long hold (~1s) on bottom Handset button ('📞') sends `flash=1` + `hook_switch=0` (`04 0a 00`) -> `center_long`
+        events.clear()
+        ctrl.process_raw_hid_packet(bytes.fromhex("040a00"), now=50.0)
+        time.sleep(0.12)
+        self.assertEqual(events, [(0, "center_long")])
+        ctrl._check_off_hook_watchdog(now=50.30)
+        ctrl.process_raw_hid_packet(bytes.fromhex("040300"), now=50.32)
+
+        # 6. Walkie-Talkie (`ptt`) mode: 1st press ('📞') = `center_down`, 2nd press ('📞') = `center_up`
+        events.clear()
+        ctrl.set_intercom_mode("ptt", now=60.0)
+        ctrl.process_raw_hid_packet(bytes.fromhex("040000"), now=60.02)  # swallowed off_hook=0 echo
+        self.assertEqual(events, [])
+
+        ctrl.process_raw_hid_packet(bytes.fromhex("040100"), now=65.0)  # user presses '📞' -> Talk ON
+        ctrl.set_ptt_active(True, now=65.005)
+        ctrl.process_raw_hid_packet(bytes.fromhex("040300"), now=65.02)  # swallowed off_hook=1 echo
+        self.assertEqual(events, [(0, "center_down")])
+
+        ctrl.process_raw_hid_packet(bytes.fromhex("040200"), now=68.0)  # user presses '📞' -> Talk OFF
+        ctrl.set_ptt_active(False, now=68.005)
+        ctrl.process_raw_hid_packet(bytes.fromhex("040000"), now=68.26)
+        self.assertEqual(events, [(0, "center_down"), (0, "center_up")])
+        ctrl.stop()
+
+
 class TestRealTimeVoiceDsp(unittest.TestCase):
     def test_pitch_shifters_and_hearing_protection(self) -> None:
         # Feed 1 second of 400 Hz tone in 20 ms streaming frames

@@ -240,6 +240,7 @@ class FunkspielDaemon:
                     device=dev,
                     on_button=self.game.handle_puck_button,
                     grab_volume_keys=True,
+                    initial_mode=self.audio.intercom_mode,
                 )
                 puck.start()
                 self._pucks[slot] = puck
@@ -273,6 +274,7 @@ class FunkspielDaemon:
                     device=dev,
                     on_button=self.game.handle_puck_button,
                     grab_volume_keys=True,
+                    initial_mode=self.audio.intercom_mode,
                 )
                 puck.start()
                 self._pucks[slot] = puck

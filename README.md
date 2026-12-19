@@ -32,18 +32,18 @@ Beide Einheiten arbeiten vollautomatisch zusammen ([`WirelessIntercomLink`](file
 
 ---
 
-## 🎮 Tastenbelegung am runden Jabra-Controller (`HSC016`)
+## 🎮 Tastenbelegung am runden Jabra-Controller (`EVOLVE 20 MS` / `0b0e:0300` & `HSC016`)
 
 Die Systemlautstärke (`+` / `-`) wird gesperrt (`EVIOCGRAB`), damit deine Tochter die Lautstärke **nie versehentlich auf 100 % drehen** kann. Auf **Einheit 2 (`--role kind`)** ist außerdem immer der **Kinder-Gehörschutz-Limiter (`PeakStop`)** aktiv.
 
-| Taste am runden Jabra-Puck | Im **Dauer-Funk** *(Standard für 3–6 J.)* | Im **Walkie-Talkie-Modus (Push-to-Talk)** |
+| Taste am runden 4-Wege-Jabra-Puck | Im **Dauer-Funk** *(Standard für 3–6 J.)* | Im **Walkie-Talkie-Modus (PTT)** |
 |---|---|---|
-| **Große Mittel-Taste (kurz drücken)** | 🔔 **Beim anderen anklingeln** (*Funk-Klingel* + grüne LED blinkt bei beiden!) | — |
-| **Große Mittel-Taste (gedrückt halten)** | 🚓 **Polizei-Sirene** (*Tatü-Tata* + rot/grünes Blinklicht an **beiden** Pucks!) | 🎙️ **Sprechen (Funken)** + beim Loslassen *„Krrrk-Piep!“* bei beiden |
-| **Große Mittel-Taste (Doppelklick)** | 🕵️‍♀️ **Synchrones Geräusche-Rätsel** für euch beide | 🕵️‍♀️ **Synchrones Geräusche-Rätsel** für euch beide |
-| **`+` Taste** | 🔊 **Lustiger Soundeffekt auf beiden Headsets** (Sirene, Heli, Hund, Katze, Ente …) | 🔊 **Lustiger Soundeffekt auf beiden Headsets** |
-| **`-` Taste** | 🎭 **Eigene Stimme verwandeln** (Maus 🐭, Bär 🐻, Roboter 🤖, Funk 📻) | 🎭 **Eigene Stimme verwandeln** |
-| **Stumm- / Teams-Taste** | 🕵️‍♀️ **Nächstes Geräusche-Rätsel / Mitmach-Auftrag** | 🕵️‍♀️ **Nächstes Geräusche-Rätsel / Mitmach-Auftrag** |
+| **📞 Hörer-Taste unten (kurz drücken)** | 🔔 **Beim anderen anklingeln** (*Funk-Klingel* + grüne LED blinkt bei beiden!) | 🎙️ **Sprechen Ein / Aus** (grüne LED an beim Funken, beim Beenden *„Krrrk-Piep!“*) |
+| **📞 Hörer-Taste unten (gedrückt halten)** | 🚓 **Polizei-Sirene** (*Tatü-Tata* + rot/grünes Blinklicht an **beiden** Pucks!) | — |
+| **📞 Hörer-Taste unten (Doppelklick)** | 🕵️‍♀️ **Synchrones Geräusche-Rätsel** für euch beide | 🕵️‍♀️ **Synchrones Geräusche-Rätsel** für euch beide |
+| **🔇 Mikro-Stumm-Taste oben** | 🕵️‍♀️ **Nächstes Geräusche-Rätsel / Mitmach-Auftrag** *(ohne Mikro stummzuschalten!)* | 🕵️‍♀️ **Nächstes Geräusche-Rätsel / Mitmach-Auftrag** |
+| **`+` Taste rechts** | 🔊 **Lustiger Soundeffekt auf beiden Headsets** (Sirene, Heli, Hund, Katze, Ente …) | 🔊 **Lustiger Soundeffekt auf beiden Headsets** |
+| **`-` Taste links** | 🎭 **Eigene Stimme verwandeln** (Maus 🐭, Bär 🐻, Roboter 🤖, Funk 📻) | 🎭 **Eigene Stimme verwandeln** |
 
 ---
 

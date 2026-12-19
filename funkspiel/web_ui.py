@@ -400,7 +400,7 @@ INDEX_HTML = r"""<!DOCTYPE html>
               🟢 Dauer-Funk (3–5 J.)
             </button>
             <button type="button" class="mode-btn" id="btn-mode-ptt" onclick="setMode('ptt')">
-              🎙️ Walkie-Talkie (Knopf halten)
+              🎙️ Walkie-Talkie (📞-Taste)
             </button>
           </div>
         </div>

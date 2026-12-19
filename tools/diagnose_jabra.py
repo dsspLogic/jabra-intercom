@@ -56,7 +56,7 @@ def main() -> int:
         print(f'      und trage in config.json `"headset2_pin": "{devices[1].serial}"` ein.')
         print("      Dann erkennt der Raspberry Pi ihr Headset immer, egal an welchem USB-Port!\n")
 
-    print("Starte 15-Sekunden Live-Tastentest (drücke Mitte, +, - oder Stumm an den Kabeln)...")
+    print("Starte 15-Sekunden Live-Tastentest (drücke 📞, 🔇, + oder - an den Kabeln)...")
     controllers = []
 
     def _on_btn(slot: int, ev: str) -> None:

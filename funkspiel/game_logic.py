@@ -93,6 +93,10 @@ class FunkspielController:
 
     def attach_puck(self, slot: int, puck: Optional[JabraPuckController]) -> None:
         self.pucks[slot] = puck
+        if puck is not None:
+            puck.set_intercom_mode(self.audio.intercom_mode)
+            if self.audio.intercom_mode == "ptt":
+                puck.set_ptt_active(self.audio.ptt_held[slot])
 
     def _log_event(self, slot: int, icon: str, text: str) -> None:
         who = self.player_names[slot] if slot in (0, 1) else "Funkstation"
@@ -158,7 +162,7 @@ class FunkspielController:
                 self.audio.ptt_held[slot] = True
                 self.audio.play_clip("sfx/ptt_on.wav", tag=f"ptt_{slot}", slots=(slot,), gain=0.45)
                 if self.pucks[slot]:
-                    self.pucks[slot].set_leds(off_hook=True)
+                    self.pucks[slot].set_ptt_active(True)
                 self._log_event(slot, "🎙️", "Spricht über Funk (PTT)")
 
         elif event_name == "center_up":
@@ -166,7 +170,7 @@ class FunkspielController:
                 self.audio.ptt_held[slot] = False
                 self.audio.play_clip("sfx/roger_beep.wav", tag="roger", slots=(0, 1), gain=0.55)
                 if self.pucks[slot]:
-                    self.pucks[slot].set_leds(off_hook=False)
+                    self.pucks[slot].set_ptt_active(False)
                 if self.net_link is not None:
                     self.net_link.send_event("roger")
 
@@ -284,6 +288,9 @@ class FunkspielController:
     def set_intercom_mode(self, mode: str, broadcast: bool = True) -> str:
         new_mode = self.audio.set_intercom_mode(mode)
         self.audio.ptt_held = [False, False]
+        for p in self.pucks:
+            if p is not None:
+                p.set_intercom_mode(new_mode)
         wav = "voices/mode_ptt.wav" if new_mode == "ptt" else "voices/mode_open.wav"
         self.audio.play_clip(wav, tag="mode_announce", slots=(0, 1), gain=0.80)
         if broadcast and self.net_link is not None:
