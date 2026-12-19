@@ -1,0 +1,18 @@
+{
+  "topology": "portable",
+  "role": "papa",
+  "player_names": ["Papa", "Tochter"],
+  "intercom_mode": "open",
+  "headset1_volume": 0.78,
+  "headset2_volume": 0.58,
+  "kid_safe_max_volume": 0.70,
+  "walkie_talkie_color": true,
+  "prefer_jabra_only": false,
+  "headset1_pin": "",
+  "headset2_pin": "",
+  "udp_port": 50054,
+  "peer_host": "",
+  "peer_port": 50054,
+  "web_host": "0.0.0.0",
+  "web_port": 8080
+}

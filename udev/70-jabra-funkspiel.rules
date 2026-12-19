@@ -1,0 +1,3 @@
+# Erlaubt dem Funkspiel-Dienst Zugriff auf die Tasten & LEDs von Jabra USB-Headsets (Vendor 0b0e) ohne root
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0b0e", GROUP="plugdev", MODE="0666", TAG+="uaccess"
+KERNEL=="event*", SUBSYSTEM=="input", ATTRS{idVendor}=="0b0e", GROUP="input", MODE="0660", TAG+="uaccess"

@@ -1,0 +1,16 @@
+[Unit]
+Description=Jabra Funkspiel - Kinder-Intercom & Soundboard fuer 2 USB-Headsets
+After=sound.target network.target
+
+[Service]
+Type=simple
+User=pi
+SupplementaryGroups=audio input plugdev
+WorkingDirectory=/home/pi/jabra-funkspiel
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 -m funkspiel.main --config /home/pi/jabra-funkspiel/config.json
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
